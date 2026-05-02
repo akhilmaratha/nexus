@@ -1,0 +1,173 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { pageTransitionVariants, pageTransitionTransition, staggerContainerVariants, staggerItemVariants, staggerItemTransition } from "@/lib/animations";
+import { FormInput, FormButton } from "@/components/FormComponents";
+import PageTransition from "@/components/PageTransition";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.message || "Login failed.");
+        setLoading(false);
+        return;
+      }
+
+      router.push("/dashboard");
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-linear-to-br from-indigo-50 via-white to-purple-50 px-4 py-12 flex items-center justify-center">
+      <PageTransition>
+        <motion.div
+          variants={staggerContainerVariants}
+          initial="initial"
+          animate="animate"
+          className="w-md"
+        >
+          {/* Card Container */}
+          <motion.div
+            variants={staggerItemVariants}
+            transition={staggerItemTransition}
+            className="rounded-2xl border border-slate-200 bg-white shadow-xl backdrop-blur-sm"
+          >
+            {/* Header */}
+            <div className="border-b border-slate-200 bg-linear-to-r from-indigo-600/5 to-purple-600/5 px-8 py-6">
+              <motion.div
+                variants={staggerContainerVariants}
+                initial="initial"
+                animate="animate"
+              >
+                <motion.h1
+                  variants={staggerItemVariants}
+                  transition={staggerItemTransition}
+                  className="text-2xl font-bold text-slate-900"
+                >
+                  Welcome back
+                </motion.h1>
+                <motion.p
+                  variants={staggerItemVariants}
+                  transition={staggerItemTransition}
+                  className="mt-1 text-sm text-slate-600"
+                >
+                  Continue your learning journey
+                </motion.p>
+              </motion.div>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-5 px-8 py-8">
+              <motion.div
+                variants={staggerContainerVariants}
+                initial="initial"
+                animate="animate"
+              >
+                <FormInput
+                  label="Email Address"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  error={error && !formData.email ? "Email is required" : null}
+                />
+              </motion.div>
+
+              <motion.div
+                variants={staggerContainerVariants}
+                initial="initial"
+                animate="animate"
+              >
+                <FormInput
+                  label="Password"
+                  name="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  error={error && !formData.password ? "Password is required" : null}
+                />
+              </motion.div>
+
+              {/* General Error */}
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-lg bg-rose-50 px-4 py-3 border border-rose-200"
+                >
+                  <p className="text-sm font-medium text-rose-800">{error}</p>
+                </motion.div>
+              )}
+
+              <motion.div
+                variants={staggerItemVariants}
+                transition={staggerItemTransition}
+              >
+                <FormButton isLoading={loading} disabled={loading}>
+                  {loading ? "Signing in..." : "Sign In"}
+                </FormButton>
+              </motion.div>
+            </form>
+
+            {/* Footer */}
+            <motion.div
+              variants={staggerItemVariants}
+              transition={staggerItemTransition}
+              className="border-t border-slate-200 px-8 py-5 text-center"
+            >
+              <p className="text-sm text-slate-600">
+                Dont have an account?{" "}
+                <Link
+                  href="/register"
+                  className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline transition"
+                >
+                  Create one
+                </Link>
+              </p>
+            </motion.div>
+          </motion.div>
+
+          {/* Decorative Elements */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.5 }}
+            transition={{ delay: 0.4 }}
+            className="mt-8 text-center text-xs text-slate-500"
+          >
+          </motion.div>
+        </motion.div>
+      </PageTransition>
+    </main>
+  );
+}
